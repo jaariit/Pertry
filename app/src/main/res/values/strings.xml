@@ -1,0 +1,17 @@
+<resources>
+    <string name="app_name">TahoBorts</string>
+    <string name="nav_cockpit">Kabīne</string>
+    <string name="nav_shifts">Maiņas</string>
+    <string name="nav_map">Karte</string>
+    <string name="nav_timeline">Grafiks</string>
+    <string name="nav_settings">Iestatījumi</string>
+
+    <string name="activity_driving">BRAUKŠANA</string>
+    <string name="activity_work">CITS DARBS</string>
+    <string name="activity_available">GATAVĪBA</string>
+    <string name="activity_rest">PAUZE / GULTA</string>
+
+    <string name="notification_channel_tracking">Tahogrāfa fona uzskaite</string>
+    <string name="notification_channel_alerts">ES 561/2006 brīdinājumi</string>
+    <string name="notification_tracking_title">TahoBorts aktīvs</string>
+</resources>

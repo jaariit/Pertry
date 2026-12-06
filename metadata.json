@@ -1,0 +1,6 @@
+{
+  "name": "TahoBorts",
+  "description": "Pilnībā bezsaistē strādājošs kravas auto šofera tahogrāfa (ES Regula 561/2006) un maršruta borta dators ar GPS Tunnel Guard, osmdroid karti un darba laika uzskaiti.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

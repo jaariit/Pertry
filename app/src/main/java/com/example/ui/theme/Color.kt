@@ -1,0 +1,36 @@
+package com.example.ui.theme
+
+import androidx.compose.ui.graphics.Color
+
+// Matte Dark Cockpit Palette (#151419 background, #1C1C1C cards)
+val CockpitBg = Color(0xFF151419)
+val CockpitSurface = Color(0xFF1C1C1C)
+val CockpitSurfaceElevated = Color(0xFF25242B)
+val CockpitOutline = Color(0xFF33313C)
+val CockpitTextPrimary = Color(0xFFF3F4F6)
+val CockpitTextSecondary = Color(0xFF9CA3AF)
+
+// Activity Semantic Colors (Matte Dark)
+val DriveGreen = Color(0xFF22C55E)
+val DriveGreenContainer = Color(0xFF112E1E)
+val WorkAmber = Color(0xFFF59E0B)
+val WorkAmberContainer = Color(0xFF34260E)
+val AvailableBlue = Color(0xFF3B82F6)
+val AvailableBlueContainer = Color(0xFF132540)
+val RestViolet = Color(0xFFA855F7)
+val RestVioletContainer = Color(0xFF29163B)
+val AlertRed = Color(0xFFEF4444)
+val AlertRedContainer = Color(0xFF3A1417)
+
+// OLED Night Mode Palette (#000000 pure black + dim red / low-glare gray)
+val OledBg = Color(0xFF000000)
+val OledSurface = Color(0xFF070506)
+val OledSurfaceElevated = Color(0xFF120B0C)
+val OledOutline = Color(0xFF2E1416)
+val OledRedPrimary = Color(0xFFC94141)
+val OledRedSoft = Color(0xFF8C3636)
+val OledGrayText = Color(0xFF8A8588)
+val OledDriveGreen = Color(0xFF4C8058)
+val OledWorkAmber = Color(0xFF9E6B28)
+val OledAvailableBlue = Color(0xFF3F5E8C)
+val OledRestViolet = Color(0xFF6B438C)
