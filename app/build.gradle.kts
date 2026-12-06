@@ -1,4 +1,5 @@
 import com.google.gms.googleservices.GoogleServicesPlugin.MissingGoogleServicesStrategy
+import java.io.File
 
 plugins {
   alias(libs.plugins.android.application)
@@ -79,6 +80,42 @@ secrets {
 }
 
 googleServices { missingGoogleServicesStrategy = MissingGoogleServicesStrategy.WARN }
+
+// Auto-generate a standard debug.keystore only if missing (e.g. external CI / GitHub Actions),
+// keeping AI Studio's signingConfigs and existing debug.keystore completely untouched.
+abstract class EnsureDebugKeystoreTask : DefaultTask() {
+  @get:Internal
+  abstract val keystoreFile: RegularFileProperty
+
+  @TaskAction
+  fun ensureKeystore() {
+    val target = keystoreFile.get().asFile
+    if (!target.exists()) {
+      val keytoolExe = File(System.getProperty("java.home"), "bin/keytool").let {
+        if (it.exists()) it.absolutePath else "keytool"
+      }
+      ProcessBuilder(
+        keytoolExe, "-genkeypair", "-noprompt",
+        "-keystore", target.absolutePath,
+        "-storepass", "android",
+        "-alias", "androiddebugkey",
+        "-keypass", "android",
+        "-keyalg", "RSA",
+        "-keysize", "2048",
+        "-validity", "10000",
+        "-dname", "CN=Android Debug,O=Android,C=US"
+      ).inheritIO().start().waitFor()
+    }
+  }
+}
+
+val ensureDebugKeystore = tasks.register<EnsureDebugKeystoreTask>("ensureDebugKeystore") {
+  keystoreFile.set(rootProject.layout.projectDirectory.file("debug.keystore"))
+}
+
+tasks.matching { it.name == "validateSigningDebug" }.configureEach {
+  dependsOn(ensureDebugKeystore)
+}
 
 // Some unused dependencies are commented out below instead of being removed.
 // This makes it easy to add them back in the future if needed.
