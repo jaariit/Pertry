@@ -5,6 +5,9 @@ on:
     branches: [ "main" ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -38,9 +41,15 @@ jobs:
         run: |
           ./gradlew assembleDebug --no-daemon > build.log 2>&1 || (grep -E "e: |FAILURE:|What went wrong:|Could not resolve" -A 4 build.log | tail -n 25 | while IFS= read -r line; do echo "::error::$line"; done; exit 1)
 
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
+      - name: Prepare APK file
+        run: cp app/build/outputs/apk/debug/*.apk Pertry-Tacho.apk
+
+      - name: Publish to GitHub Releases
+        uses: softprops/action-gh-release@v2
         with:
-          name: Pertry-Tacho-APK
-          path: app/build/outputs/apk/debug/*.apk
-          
+          tag_name: latest-apk
+          name: Pertry Tacho (Jaunākais APK)
+          files: Pertry-Tacho.apk
+          prerelease: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
