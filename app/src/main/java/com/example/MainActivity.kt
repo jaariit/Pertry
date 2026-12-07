@@ -127,6 +127,7 @@ private fun TahoBortsApp(
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
     var selectedTab by rememberSaveable { mutableStateOf(TachoTab.COCKPIT) }
+    var isCockpitDetailedMode by rememberSaveable { mutableStateOf(false) }
 
     var hasLocationPermission by remember {
         mutableStateOf(
@@ -173,10 +174,16 @@ private fun TahoBortsApp(
         }
     }
 
-    // System Back returns to Cockpit from any secondary tab
-    BackHandler(enabled = selectedTab != TachoTab.COCKPIT) {
-        selectedTab = TachoTab.COCKPIT
+    // System Back: secondary tabs -> Cockpit (Detailed), Detailed Cockpit -> Focus Mode
+    BackHandler(enabled = selectedTab != TachoTab.COCKPIT || isCockpitDetailedMode) {
+        if (selectedTab != TachoTab.COCKPIT) {
+            selectedTab = TachoTab.COCKPIT
+        } else if (isCockpitDetailedMode) {
+            isCockpitDetailedMode = false
+        }
     }
+
+    val showNavigationChrome = selectedTab != TachoTab.COCKPIT || isCockpitDetailedMode
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val useNavigationRail = maxWidth >= 600.dp
@@ -186,7 +193,7 @@ private fun TahoBortsApp(
             containerColor = MaterialTheme.colorScheme.background,
             snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
             bottomBar = {
-                if (!useNavigationRail) {
+                if (showNavigationChrome && !useNavigationRail) {
                     NavigationBar(
                         containerColor = MaterialTheme.colorScheme.surface
                     ) {
@@ -213,7 +220,7 @@ private fun TahoBortsApp(
                     .fillMaxSize()
                     .padding(innerPadding)
             ) {
-                if (useNavigationRail) {
+                if (showNavigationChrome && useNavigationRail) {
                     NavigationRail(
                         containerColor = MaterialTheme.colorScheme.surface
                     ) {
@@ -238,12 +245,17 @@ private fun TahoBortsApp(
                     when (selectedTab) {
                         TachoTab.COCKPIT -> CockpitScreen(
                             uiState = uiState,
+                            isDetailedMode = isCockpitDetailedMode,
+                            onToggleDetailedMode = { isCockpitDetailedMode = !isCockpitDetailedMode },
                             onSwitchActivity = viewModel::switchActivity,
                             onAdjustStartBack = viewModel::adjustCurrentStartBack,
                             onToggleOledMode = viewModel::toggleOledNightMode,
                             onToggleFerryMode = viewModel::toggleFerryMode,
                             onDismissQuickRestPrompt = viewModel::dismissQuickRestPrompt,
-                            onOpenShiftsTab = { selectedTab = TachoTab.SHIFTS }
+                            onOpenShiftsTab = {
+                                isCockpitDetailedMode = true
+                                selectedTab = TachoTab.SHIFTS
+                            }
                         )
                         TachoTab.SHIFTS -> ShiftsScreen(
                             uiState = uiState,

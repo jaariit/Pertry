@@ -150,4 +150,20 @@ class TachoRulesEngineTest {
         val overlap = TachoRulesEngine.overlapWithNightWindow(start, end, utc)
         assertEquals(4 * hr, overlap)
     }
+
+    @Test
+    fun shiftPureWorkAndWindowEndTimestamps() {
+        val shiftStart = mondayUtc + 6 * hr
+        val events = listOf(
+            ActivityEvent(type = ActivityType.REST, startTimeMs = shiftStart - 11 * hr, endTimeMs = shiftStart),
+            ActivityEvent(type = ActivityType.WORK, startTimeMs = shiftStart, endTimeMs = shiftStart + 45 * min),
+            ActivityEvent(type = ActivityType.DRIVING, startTimeMs = shiftStart + 45 * min, endTimeMs = shiftStart + 3 * hr + 45 * min),
+            ActivityEvent(type = ActivityType.AVAILABLE, startTimeMs = shiftStart + 3 * hr + 45 * min, endTimeMs = shiftStart + 4 * hr + 15 * min)
+        )
+        val state = TachoRulesEngine.calculate(events, nowMs = shiftStart + 4 * hr + 15 * min)
+        // Pure work = 45m WORK + 3h DRIVING = 3h 45m (AVAILABLE excluded)
+        assertEquals(3 * hr + 45 * min, state.shiftPureWorkMs)
+        assertEquals(shiftStart + 13 * hr, state.regularWindow13hEndMs)
+        assertEquals(shiftStart + 15 * hr, state.extendedWindow15hEndMs)
+    }
 }

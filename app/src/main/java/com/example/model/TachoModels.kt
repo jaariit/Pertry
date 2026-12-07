@@ -158,6 +158,9 @@ data class TachoCalculationState(
     // Daily Work Window (13h / 15h) & Daily Rests (11h / 9h / 3+9h)
     val shiftWindowStartMs: Long? = null,
     val shiftWindowElapsedMs: Long = 0L,
+    val shiftPureWorkMs: Long = 0L,
+    val regularWindow13hEndMs: Long? = null,
+    val extendedWindow15hEndMs: Long? = null,
     val regularWindow13hRemainingMs: Long = 13 * 3600_000L,
     val extendedWindow15hRemainingMs: Long = 15 * 3600_000L,
     val effectiveWindowLimitMs: Long = 13 * 3600_000L,

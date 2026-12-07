@@ -200,6 +200,9 @@ object TachoRulesEngine {
             extended10hDaysRemaining = extended10hDaysRemaining,
             shiftWindowStartMs = shiftStart,
             shiftWindowElapsedMs = shiftWindowElapsedMs,
+            shiftPureWorkMs = history.currentShiftDrivingMs + history.currentShiftOtherWorkMs,
+            regularWindow13hEndMs = shiftStart?.let { it + DAILY_WINDOW_REGULAR_MS },
+            extendedWindow15hEndMs = shiftStart?.let { it + DAILY_WINDOW_EXTENDED_MS },
             regularWindow13hRemainingMs = regularWindow13hRemainingMs,
             extendedWindow15hRemainingMs = extendedWindow15hRemainingMs,
             effectiveWindowLimitMs = effectiveWindowLimitMs,
@@ -559,6 +562,7 @@ object TachoRulesEngine {
         val completedPeriods: List<DailyPeriod>,
         val currentShiftStartMs: Long?,
         val currentShiftDrivingMs: Long,
+        val currentShiftOtherWorkMs: Long,
         val hasSplitRest3hInCurrentShift: Boolean,
         val reducedRestsSinceLastWeekly: Int,
         val lastWeeklyRestEndMs: Long?
@@ -572,6 +576,7 @@ object TachoRulesEngine {
         val completedPeriods = mutableListOf<DailyPeriod>()
         var shiftStartMs: Long? = null
         var shiftDrivingMs = 0L
+        var shiftOtherWorkMs = 0L
         var had3hSplitRest = false
         var restStreakStartMs: Long? = null
         var restStreakDurationMs = 0L
@@ -607,26 +612,18 @@ object TachoRulesEngine {
 
             shiftStartMs = null
             shiftDrivingMs = 0L
+            shiftOtherWorkMs = 0L
             had3hSplitRest = false
         }
 
         for (event in sorted) {
             val dur = event.durationAt(nowMs)
-            val end = event.endTimeMs ?: nowMs
 
             if (event.type == ActivityType.REST) {
                 if (restStreakStartMs == null) {
                     restStreakStartMs = event.startTimeMs
                 }
                 restStreakDurationMs += dur
-
-                // Check if this rest ALREADY qualifies as a full daily/weekly rest
-                if (restStreakDurationMs >= DAILY_REST_REDUCED_MS && shiftStartMs != null) {
-                    // Only finalize when closed OR if ongoing rest has already reached >= 9h
-                    if (event.endTimeMs != null) {
-                        // Will finalize when non-rest starts or at end of streak
-                    }
-                }
             } else {
                 // Non-rest activity started -> evaluate preceding rest streak
                 if (restStreakDurationMs >= DAILY_REST_REDUCED_MS) {
@@ -640,8 +637,10 @@ object TachoRulesEngine {
                 if (shiftStartMs == null) {
                     shiftStartMs = event.startTimeMs
                 }
-                if (event.type == ActivityType.DRIVING) {
-                    shiftDrivingMs += dur
+                when (event.type) {
+                    ActivityType.DRIVING -> shiftDrivingMs += dur
+                    ActivityType.WORK -> shiftOtherWorkMs += dur
+                    else -> Unit
                 }
             }
         }
@@ -660,6 +659,7 @@ object TachoRulesEngine {
             if (!ferry.isRuleViolated && ferry.cleanRestAccumulatedMs >= DAILY_REST_REGULAR_MS) {
                 shiftStartMs = null
                 shiftDrivingMs = 0L
+                shiftOtherWorkMs = 0L
                 had3hSplitRest = false
             }
         }
@@ -668,6 +668,7 @@ object TachoRulesEngine {
             completedPeriods = completedPeriods,
             currentShiftStartMs = shiftStartMs,
             currentShiftDrivingMs = shiftDrivingMs,
+            currentShiftOtherWorkMs = shiftOtherWorkMs,
             hasSplitRest3hInCurrentShift = had3hSplitRest,
             reducedRestsSinceLastWeekly = reducedRestsSinceLastWeekly,
             lastWeeklyRestEndMs = lastWeeklyRestEndMs
